@@ -1,0 +1,57 @@
+name: Update leaderboard database and API
+
+# Uses NEON_API_KEY and NEON_PROJECT_ID, which Neon's GitHub integration adds to the repo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - neon-functions/**
+      - neon.ts
+      - scripts/db-setup.mjs
+      - .github/workflows/neon-deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-deploy
+  cancel-in-progress: false
+
+env:
+  NEON_BRANCH_ID: br-long-unit-b524nn9i
+  API_URL: https://br-long-unit-b524nn9i-api.compute.c-7.us-east-2.aws.neon.tech
+  NEON: npx --yes neonctl@9.22.5
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check the Neon integration is connected
+        run: |
+          [ -n "$NEON_API_KEY" ] || { echo "::error::NEON_API_KEY secret is missing. Connect this repo in the Neon console under Integrations, GitHub."; exit 1; }
+          [ -n "$NEON_PROJECT_ID" ] || { echo "::error::NEON_PROJECT_ID variable is missing. Connect this repo in the Neon console under Integrations, GitHub."; exit 1; }
+      - run: npm ci
+      - name: Fetch the database URL
+        run: $NEON env pull --project-id "$NEON_PROJECT_ID" --branch "$NEON_BRANCH_ID" --env DATABASE_URL --file .env.local
+      # The API reads columns this adds, so it has to run before the deploy.
+      - name: Update the database schema
+        run: node scripts/db-setup.mjs
+      - name: Deploy the API
+        run: $NEON deploy --project-id "$NEON_PROJECT_ID" --branch "$NEON_BRANCH_ID" --no-env-pull
+      - name: Check the live leaderboard
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -sf -m 20 "$API_URL/scores?game=data" | jq -e '.scores | all(has("speed"))' && exit 0
+            sleep 5
+          done
+          echo "::error::The live leaderboard is not returning speeds."; exit 1
