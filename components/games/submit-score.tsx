@@ -7,7 +7,7 @@ import { nameKey, submitScore } from '@/lib/leaderboard';
 type State = 'idle' | 'sending' | 'sent' | 'error';
 
 // The name is owned by the game room so the win banner above the game can show it as it is typed.
-export function SubmitScore({ game, seconds, purity, player, onPlayerChange }: { game: GameId; seconds: number; purity?: number; player: string; onPlayerChange: (name: string) => void }) {
+export function SubmitScore({ game, seconds, purity, speed, player, onPlayerChange }: { game: GameId; seconds: number; purity?: number; speed?: number; player: string; onPlayerChange: (name: string) => void }) {
   const byPurity = purityGames.includes(game);
   const [state, setState] = useState<State>('idle');
   const [message, setMessage] = useState('');
@@ -19,7 +19,7 @@ export function SubmitScore({ game, seconds, purity, player, onPlayerChange }: {
     try { localStorage.setItem(nameKey, name); } catch {}
     setState('sending');
     try {
-      await submitScore(name, game, Math.round(seconds * 1000), byPurity ? purity : undefined);
+      await submitScore(name, game, Math.round(seconds * 1000), { purity: byPurity ? purity : undefined, speed });
       setState('sent');
       setMessage(byPurity ? 'Batch submitted to the leaderboard.' : 'Time submitted to the leaderboard.');
     } catch (error) {
@@ -31,7 +31,7 @@ export function SubmitScore({ game, seconds, purity, player, onPlayerChange }: {
   if (state === 'sent') return <p className="submit-score-done" role="status">{message}</p>;
 
   return <form className="submit-score" onSubmit={send}>
-    <label htmlFor="player-name">{byPurity ? 'Post this batch' : 'Post this time'}</label>
+    <label htmlFor="player-name">{byPurity ? 'Post this batch to the leaderboard' : 'Post this time to the leaderboard'}</label>
     <input
       id="player-name"
       value={player}

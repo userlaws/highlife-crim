@@ -42,7 +42,7 @@ A Neon Function (`neon-functions/api.ts`, declared in `neon.ts`) serves:
 | Method | Route | Notes |
 | --- | --- | --- |
 | `GET` | `/scores?game=&limit=` | One row per player per game — their personal best, fastest first. `game=meth` ranks by purity, highest first. The all-games view orders by each entry's rank within its game |
-| `POST` | `/scores` | `{ player, game, ms, purity? }`; `purity` (0–100) is required for `meth`. Validated and rate limited per IP |
+| `POST` | `/scores` | `{ player, game, ms, purity?, speed? }`; `purity` (0–100) is required for `meth`, `speed` (5–20) is the `data` bar speed. Validated and rate limited per IP |
 | `GET` | `/health` | Liveness check |
 
 `game` is one of `code`, `drill`, `data`, `volt`, `meth`. Run `node scripts/db-setup.mjs` to apply schema changes, then deploy with `neon deploy`.

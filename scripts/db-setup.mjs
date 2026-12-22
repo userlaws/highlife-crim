@@ -24,6 +24,10 @@ await pool.query(`alter table scores drop constraint if exists scores_game_check
 await pool.query(`alter table scores add constraint scores_game_check check (game in ('code','drill','data','volt','meth'));`);
 await pool.query(`alter table scores drop constraint if exists scores_purity_game_check;`);
 await pool.query(`alter table scores add constraint scores_purity_game_check check ((game = 'meth') = (purity is not null));`);
+// Data Crack runs carry their bar speed. Scores from before this column have none.
+await pool.query(`alter table scores add column if not exists speed smallint;`);
+await pool.query(`alter table scores drop constraint if exists scores_speed_check;`);
+await pool.query(`alter table scores add constraint scores_speed_check check (speed is null or (game = 'data' and speed between 5 and 20));`);
 
 const { rows: columns } = await pool.query(
   `select column_name, data_type from information_schema.columns where table_name = 'scores' order by ordinal_position`,

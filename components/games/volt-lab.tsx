@@ -73,10 +73,10 @@ export function VoltLab({active, clock, duration, onFinish}:GameProps) {
   }
   useGameKeys(active&&!pending,(key,repeat)=>{
     if(repeat)return;
-    if(key==='enter'||key===' ') {if(!repeat) connect();return;}
+    if(key==='enter') {if(!repeat) connect();return;}
     if(key==='w'||key==='s') move('input',key==='w'?-1:1);
     else move('output',key==='arrowup'||key==='a'||key==='arrowleft'?-1:1);
-  },['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','enter',' ']);
+  },['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','enter']);
   return <div><div className="volt-game"><div className="volt-display volt-target"><span>TARGET</span><strong><DigitalNumber value={puzzle.target} pad={3}/></strong></div>
     <div className="volt-field"><canvas ref={canvas} width={700} height={360} aria-hidden="true"/>
       {puzzle.values.map((value,i)=><button key={i} className={`volt-input ${input===i?'socket-selected':''} ${connections[i]>=0?'socket-used':''}`} style={{top:`${25+i*25}%`}} aria-label={`Input ${i+1}: ${value}${connections[i]>=0?', connected':''}`} aria-pressed={input===i} disabled={!active||pending||connections[i]>=0} onClick={()=>setInput(i)}><DigitalNumber value={value}/></button>)}

@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { CollageBackground } from '@/components/collage-background';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { videos } from '@/lib/videos';
-import { fetchScores, formatScore, titleToGame, type Score } from '@/lib/leaderboard';
+import { fetchScores, formatScore, formatSpeed, titleToGame, type Score } from '@/lib/leaderboard';
 import { gameCatalog } from '@/lib/games';
 
 type Game = 'DES Code Match' | 'Vault Drill' | 'Data Crack' | 'VOLTlab' | 'Meth Cook';
@@ -69,7 +69,7 @@ export function Home({ photos }: { photos: string[] }) {
 
         <section className="site-section" id="leaderboard">
           <div className="section-header leaderboard-title">
-            <div><h2>Leaderboard</h2><p>Everyone's personal best. Meth Cook is ranked by purity.</p></div>
+            <div><h2>Leaderboard</h2><p>{filter === 'Meth Cook' ? 'Each player’s purest batch. Higher is better.' : filter === 'All Minigames' ? 'How long each player’s fastest clear took. Lower is better. Meth Cook ranks by purity instead.' : 'How long each player’s fastest clear took. Lower is better.'}</p></div>
             <Select value={filter} onValueChange={setFilter}>
               <SelectTrigger className="leaderboard-select" aria-label="Filter leaderboard">
                 <SelectValue placeholder="All Minigames" />
@@ -82,12 +82,12 @@ export function Home({ photos }: { photos: string[] }) {
           </div>
           <div className="score-table">
             <Table className="leaderboard-table">
-              <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Player</TableHead><TableHead>Minigame</TableHead><TableHead>{filter === 'Meth Cook' ? 'Best Purity' : filter === 'All Minigames' ? 'Best' : 'Best Time'}</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Player</TableHead><TableHead>Minigame</TableHead><TableHead>{filter === 'Meth Cook' ? 'Purity' : filter === 'All Minigames' ? 'Result' : 'Finished in'}</TableHead></TableRow></TableHeader>
               <TableBody>
                 {leaders.map((leader) => (
                   <TableRow key={`${leader.rank}-${leader.player}`}>
                     <TableCell><strong className={`rank rank-${leader.rank}`}>{leader.rank}</strong></TableCell>
-                    <TableCell>{leader.player}</TableCell><TableCell>{gameCatalog[leader.game].title}</TableCell><TableCell><time>{formatScore(leader)}</time></TableCell>
+                    <TableCell>{leader.player}</TableCell><TableCell>{gameCatalog[leader.game].title}{formatSpeed(leader) && <span className="score-speed">{formatSpeed(leader)}</span>}</TableCell><TableCell><time>{formatScore(leader)}</time></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -107,7 +107,6 @@ export function Home({ photos }: { photos: string[] }) {
                 <div className="game-copy"><h3>{game.title}</h3><p>{game.description}</p><small>{game.type === 'meth' ? 'Cook time' : 'Timer preset'}: <strong>{game.time}</strong></small></div>
                 <div className="card-actions">
                   <Button asChild className="practice-button"><Link prefetch href={`/play/${game.type}`}>Play <span aria-hidden="true">→</span></Link></Button>
-                  <Button asChild variant="link" size="sm" className="how-link"><Link prefetch href={`/play/${game.type}`}>How it works <span aria-hidden="true">→</span></Link></Button>
                 </div>
               </Card>
             ))}
