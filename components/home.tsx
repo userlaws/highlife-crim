@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { CollageBackground } from '@/components/collage-background';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { videos } from '@/lib/videos';
-import { fetchScores, formatScore, titleToGame, type Score } from '@/lib/leaderboard';
+import { fetchScores, formatScore, formatSpeed, titleToGame, type Score } from '@/lib/leaderboard';
 import { gameCatalog } from '@/lib/games';
 
 type Game = 'DES Code Match' | 'Vault Drill' | 'Data Crack' | 'VOLTlab' | 'Meth Cook';
@@ -87,7 +87,7 @@ export function Home({ photos }: { photos: string[] }) {
                 {leaders.map((leader) => (
                   <TableRow key={`${leader.rank}-${leader.player}`}>
                     <TableCell><strong className={`rank rank-${leader.rank}`}>{leader.rank}</strong></TableCell>
-                    <TableCell>{leader.player}</TableCell><TableCell>{gameCatalog[leader.game].title}</TableCell><TableCell><time>{formatScore(leader)}</time></TableCell>
+                    <TableCell>{leader.player}</TableCell><TableCell>{gameCatalog[leader.game].title}{formatSpeed(leader) && <span className="score-speed">{formatSpeed(leader)}</span>}</TableCell><TableCell><time>{formatScore(leader)}</time></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

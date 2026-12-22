@@ -111,7 +111,7 @@ export function GameRoom({game}: {game:GameId}) {
           {won&&<p className="result-detail">{config.title} · {resultDetail}</p>}
           <p>{message}{spare&&` Done${spare}.`}</p>
         </div>
-        {won&&<SubmitScore game={game} seconds={resultTime} purity={graded?resultScore:undefined} player={player} onPlayerChange={setPlayer} key={round}/>}
+        {won&&<SubmitScore game={game} seconds={resultTime} purity={graded?resultScore:undefined} speed={game==='data'?difficulty:undefined} player={player} onPlayerChange={setPlayer} key={round}/>}
         <Button size="lg" onClick={start}>Play again</Button>
       </section></div>}
     </div>}

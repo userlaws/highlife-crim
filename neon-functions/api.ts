@@ -44,7 +44,7 @@ async function readScores(url: URL) {
   // purity is stored in hundredths of a percent and is null for timed games.
   const { rows } = await pool.query(
     `with best as (
-       select distinct on (player, game) player, game, ms, purity
+       select distinct on (player, game) player, game, ms, purity, speed
        from scores
        where ($1::text is null or game = $1::text)
        order by player, game, purity desc nulls last, ms asc
@@ -52,21 +52,21 @@ async function readScores(url: URL) {
        select *, rank() over (partition by game order by purity desc nulls last, ms asc) as game_rank
        from best
      )
-     select player, game, ms, purity from ranked
+     select player, game, ms, purity, speed from ranked
      order by game_rank, purity is not null, ms asc, player asc
      limit $2`,
     [game, limit],
   );
   return json({ scores: rows.map((row, index) => ({
     rank: index + 1, player: row.player, game: row.game, ms: row.ms,
-    purity: row.purity === null ? null : row.purity / 100,
+    purity: row.purity === null ? null : row.purity / 100, speed: row.speed,
   })) });
 }
 
 async function writeScore(request: Request, caller: string) {
   if (!allowWrite(caller)) return json({ error: 'too many submissions, slow down' }, 429);
 
-  let body: { player?: unknown; game?: unknown; ms?: unknown; purity?: unknown };
+  let body: { player?: unknown; game?: unknown; ms?: unknown; purity?: unknown; speed?: unknown };
   try { body = await request.json(); } catch { return json({ error: 'invalid json' }, 400); }
 
   const player = typeof body.player === 'string' ? body.player.replace(/[\p{C}]/gu, '').trim() : '';
@@ -79,10 +79,13 @@ async function writeScore(request: Request, caller: string) {
   const byPurity = purityGames.has(game);
   const purity = byPurity ? Math.round(Number(body.purity) * 100) : null;
   if (byPurity && (!Number.isFinite(purity) || purity! < 0 || purity! > 10_000)) return json({ error: 'purity must be 0-100' }, 400);
+  // Optional, so pages loaded before speeds were recorded can still submit.
+  const speed = game === 'data' && body.speed != null ? Number(body.speed) : null;
+  if (speed !== null && (!Number.isInteger(speed) || speed < 5 || speed > 20)) return json({ error: 'speed must be 5-20' }, 400);
 
   const { rows: [score] } = await pool.query(
-    `insert into scores (player, game, ms, purity) values ($1, $2, $3, $4) returning id, player, game, ms, purity, created_at`,
-    [player, game, ms, purity],
+    `insert into scores (player, game, ms, purity, speed) values ($1, $2, $3, $4, $5) returning id, player, game, ms, purity, speed, created_at`,
+    [player, game, ms, purity, speed],
   );
   const { rows: [{ best }] } = await pool.query(
     byPurity
