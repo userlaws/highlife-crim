@@ -64,8 +64,8 @@ export function GameRoom({game}: {game:GameId}) {
     return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',tick);};
   },[phase,finish]);
   function start(){started.current=performance.now();deadline.current=timed?started.current+duration*1000:Infinity;phaseRef.current='running';setClock(timed?duration:0);setMessage('');setRound(old=>old+1);setPhase('running');}
-  // With a limit a penalty eats the remaining time; without one it is added to the run's time.
-  function penalty(seconds:number){if(phaseRef.current!=='running')return;if(!timed){started.current-=seconds*1000;return;}deadline.current-=seconds*1000;if(deadline.current<=performance.now())finish(false,'Wrong confirmation used the remaining time.');}
+  // A penalty counts as time spent, so a run's time is always the limit minus what is left on the clock.
+  function penalty(seconds:number){if(phaseRef.current!=='running')return;started.current-=seconds*1000;if(!timed)return;deadline.current-=seconds*1000;if(deadline.current<=performance.now())finish(false,'Wrong confirmation used the remaining time.');}
   const active=phase==='running';
   useGameKeys(active,()=>finish(false,'Hack aborted.'),['escape','backspace']);
   const props={active,clock,duration,onFinish:finish};
@@ -73,6 +73,8 @@ export function GameRoom({game}: {game:GameId}) {
   const finished=phase==='success'||phase==='failure';
   const won=phase==='success';
   const name=player.trim();
+  const spare=won&&timed?` with ${clock.toFixed(2)}s to spare`:'';
+  const shownClock=finished?resultTime:clock;
   const showNone=phase==='ready'&&!timed;
   const resultDetail=graded?'of the cook on target':`${limitName(duration)}${game==='data'?` · speed ${difficulty}`:''}`;
   function changeSetting(apply:()=>void){apply();setPhase('ready');phaseRef.current='ready';}
@@ -82,16 +84,16 @@ export function GameRoom({game}: {game:GameId}) {
     <div className="game-topbar"><Link prefetch href="/" className="game-brand">How to <span>Crim</span></Link><Link prefetch className="back-link" href="/#practice">← Back to games</Link></div>
     <div className="game-heading">
       <div><h1>{config.title}</h1><p>{config.description}</p></div>
-      <div className="run-clock" aria-label={timed?`${clock.toFixed(1)} seconds remaining`:`${clock.toFixed(1)} seconds elapsed`}>
-        <span>{showNone||(timed&&phase==='ready')?'Time limit':timed?'Time left':'Elapsed'}</span>
-        <strong className={active&&timed&&clock<5?'time-critical':''}>{showNone?'None':<>{clock.toFixed(2)}<small>s</small></>}</strong>
+      <div className="run-clock" aria-label={timed&&!finished?`${clock.toFixed(1)} seconds remaining`:`${shownClock.toFixed(1)} seconds elapsed`}>
+        <span>{finished?won?'Finished in':'Run lasted':showNone||(timed&&phase==='ready')?'Time limit':timed?'Time left':'Elapsed'}</span>
+        <strong className={active&&timed&&clock<5?'time-critical':''}>{showNone?'None':<>{shownClock.toFixed(2)}<small>s</small></>}</strong>
       </div>
     </div>
     <div className="run-toolbar">
       {!graded&&<label>Time limit<select disabled={active} value={duration} onChange={e=>changeSetting(()=>{setDuration(Number(e.target.value));setClock(Number(e.target.value));})}>{timeLimitPresets.map(value=><option key={value} value={value}>{limitName(value)}{value===config.limit&&'limitLabel' in config?` - ${config.limitLabel}`:''}</option>)}</select></label>}
       {game==='data'&&<label>Bar speed<select disabled={active} value={difficulty} onChange={e=>changeSetting(()=>{setDifficulty(Number(e.target.value));setClock(duration);})}>{dataSpeedPresets.map(value=><option key={value} value={value}>{value}{value===dataSpeedDefault?' - Default':''}</option>)}</select></label>}
       {graded&&<span className="toolbar-note">Cook length 135 to 145s</span>}
-      <span className="personal-best" title={`Saved on this device${graded?'':' for the current settings'}`}>{graded?'Best purity':'Your best'} <strong>{bestText}</strong></span>
+      <span className="personal-best" title={`Saved on this device${graded?'':' for the current settings'}`}>{graded?'Best purity':'Your fastest clear'} <strong>{bestText}</strong></span>
       {active&&<Button variant="outline" onClick={()=>finish(false,'You ended the run.')}>End run</Button>}
     </div>
     {phase==='ready'?<section className="ready-panel">
@@ -104,9 +106,10 @@ export function GameRoom({game}: {game:GameId}) {
         <div role="status">
           <h2>{won?graded?'Batch complete':'Cleared':'Run over'}</h2>
           {won&&name&&<p className="result-player">{name}</p>}
+          {won&&!graded&&<p className="result-detail">Finished in</p>}
           <p className="result-value">{won&&graded?`${Math.round(resultScore)}%`:`${resultTime.toFixed(2)}s`}</p>
           {won&&<p className="result-detail">{config.title} · {resultDetail}</p>}
-          <p>{message}</p>
+          <p>{message}{spare&&` Done${spare}.`}</p>
         </div>
         {won&&<SubmitScore game={game} seconds={resultTime} purity={graded?resultScore:undefined} player={player} onPlayerChange={setPlayer} key={round}/>}
         <Button size="lg" onClick={start}>Play again</Button>

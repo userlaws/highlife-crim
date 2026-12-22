@@ -14,7 +14,7 @@ export function formatTime(ms: number) {
 }
 
 export function formatScore(score: Score) {
-  return score.purity == null ? formatTime(score.ms) : `${score.purity.toFixed(1)}%`;
+  return score.purity == null ? formatTime(score.ms) : `${score.purity.toFixed(1)}% pure`;
 }
 
 async function call(path: string, init?: RequestInit) {

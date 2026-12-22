@@ -69,7 +69,7 @@ export function Home({ photos }: { photos: string[] }) {
 
         <section className="site-section" id="leaderboard">
           <div className="section-header leaderboard-title">
-            <div><h2>Leaderboard</h2><p>Everyone's personal best. Meth Cook is ranked by purity.</p></div>
+            <div><h2>Leaderboard</h2><p>{filter === 'Meth Cook' ? 'Each player’s purest batch. Higher is better.' : filter === 'All Minigames' ? 'How long each player’s fastest clear took. Lower is better. Meth Cook ranks by purity instead.' : 'How long each player’s fastest clear took. Lower is better.'}</p></div>
             <Select value={filter} onValueChange={setFilter}>
               <SelectTrigger className="leaderboard-select" aria-label="Filter leaderboard">
                 <SelectValue placeholder="All Minigames" />
@@ -82,7 +82,7 @@ export function Home({ photos }: { photos: string[] }) {
           </div>
           <div className="score-table">
             <Table className="leaderboard-table">
-              <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Player</TableHead><TableHead>Minigame</TableHead><TableHead>{filter === 'Meth Cook' ? 'Best Purity' : filter === 'All Minigames' ? 'Best' : 'Best Time'}</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Player</TableHead><TableHead>Minigame</TableHead><TableHead>{filter === 'Meth Cook' ? 'Purity' : filter === 'All Minigames' ? 'Result' : 'Finished in'}</TableHead></TableRow></TableHeader>
               <TableBody>
                 {leaders.map((leader) => (
                   <TableRow key={`${leader.rank}-${leader.player}`}>
