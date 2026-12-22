@@ -107,7 +107,6 @@ export function Home({ photos }: { photos: string[] }) {
                 <div className="game-copy"><h3>{game.title}</h3><p>{game.description}</p><small>{game.type === 'meth' ? 'Cook time' : 'Timer preset'}: <strong>{game.time}</strong></small></div>
                 <div className="card-actions">
                   <Button asChild className="practice-button"><Link prefetch href={`/play/${game.type}`}>Play <span aria-hidden="true">→</span></Link></Button>
-                  <Button asChild variant="link" size="sm" className="how-link"><Link prefetch href={`/play/${game.type}`}>How it works <span aria-hidden="true">→</span></Link></Button>
                 </div>
               </Card>
             ))}

@@ -31,7 +31,7 @@ export function SubmitScore({ game, seconds, purity, player, onPlayerChange }: {
   if (state === 'sent') return <p className="submit-score-done" role="status">{message}</p>;
 
   return <form className="submit-score" onSubmit={send}>
-    <label htmlFor="player-name">{byPurity ? 'Post this batch' : 'Post this time'}</label>
+    <label htmlFor="player-name">{byPurity ? 'Post this batch to the leaderboard' : 'Post this time to the leaderboard'}</label>
     <input
       id="player-name"
       value={player}

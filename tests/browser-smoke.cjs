@@ -7,7 +7,7 @@ if (!candidate) throw new Error('Run with npm exec --package=playwright.');
 const { chromium } = require(candidate);
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge', headless: true });
   try {
     const page = await browser.newPage({viewport:{width:1280,height:900}});
     const errors=[];
@@ -43,7 +43,7 @@ const { chromium } = require(candidate);
       }
       key('keyup','w');return 'Timed out';
     });
-    assert.match(drilling,/Complete/);
+    assert.match(drilling,/Cleared/);
     console.log('Drill successful:',drilling.replace(/\n+/g,' | '));
     await page.getByRole('link',{name:'Back to games',exact:false}).click();
     await page.locator('a.practice-button[href="/play/data"]').click();
@@ -59,7 +59,17 @@ const { chromium } = require(candidate);
     assert.ok(Math.abs(geometry.ratio-1472/825)<.01);
     assert.ok(Math.abs(geometry.bar-.138)<.005);
     assert.ok(Math.abs(geometry.gap-.036)<.005);
-    await page.locator('.data-field').click();
+    // Neither Space nor pressing the button down confirms; letting go of left click does.
+    await page.keyboard.press('Space');
+    await page.locator('.data-field').hover();
+    await page.mouse.down({button:'right'});await page.mouse.up({button:'right'});
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('.run-result').count(),0);
+    assert.match(await page.locator('.game-status').innerText(),/0 \/ 7 locked/);
+    // Let go while the bar is at the top of its travel, so this is always a miss.
+    await page.waitForFunction(()=>Number(document.querySelector('.bar-active').style.transform.match(/, ?([\d.]+)%/)[1])<43);
+    await page.mouse.up();
     await page.locator('.run-result.failure').waitFor();
     assert.match(await page.locator('.run-result.failure').innerText(),/First bar missed/);
     await page.getByRole('switch').click();

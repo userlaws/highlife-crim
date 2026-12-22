@@ -29,9 +29,9 @@ button,select { font:inherit; }
 .home-logo { display:inline-block; }
 .intro h1 { margin:0; font-size:48px; line-height:1.1; font-weight:830; letter-spacing:-.045em; }
 .intro p { margin:4px 0 0; color:var(--subtle); font-size:17px; letter-spacing:.02em; }
-.site-section { margin-top:16px; scroll-margin-top:66px; }
-.section-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:8px; }
-.section-header h2 { margin:0; font-size:28px; line-height:1.05; letter-spacing:-.03em; }
+.site-section { margin-top:36px; scroll-margin-top:66px; }
+.section-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:14px; }
+.section-header h2 { margin:0; font-weight:750; font-size:28px; line-height:1.05; letter-spacing:-.03em; }
 .section-header p { margin:4px 0 0; color:var(--subtle); font-size:14px; }
 .leaderboard-select { width:170px; height:38px; border-color:var(--line); background:var(--panel); color:var(--text); }
 .score-table { overflow:hidden; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
@@ -48,16 +48,17 @@ button,select { font:inherit; }
 :root[data-theme='light'] .rank-2 { color:#637083; }
 
 .empty-state { margin:0; padding:24px; color:var(--subtle); text-align:center; }
-.practice-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px 12px; }
+.practice-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+/* An odd card out fills its row instead of leaving a hole. */
+.practice-card:last-child:nth-child(odd) { grid-column:1/-1; }
 .practice-card { min-height:114px; display:grid; grid-template-columns:172px 1fr 128px; gap:20px; align-items:center; padding:10px; border:1px solid var(--line); border-radius:8px; background:linear-gradient(135deg,var(--panel),var(--bg-soft)); }
 :root[data-theme='light'] .practice-card { background:var(--panel); }
 .preview { position:relative; overflow:hidden; height:92px; border:1px solid #31445b; border-radius:7px; background:var(--thumb); }
-.game-copy h3,.video-copy h3 { margin:0; font-size:16px; letter-spacing:-.02em; }
+.game-copy h3,.video-copy h3 { margin:0; font-weight:650; font-size:16px; letter-spacing:-.02em; }
 .game-copy p { margin:5px 0 8px; color:var(--subtle); line-height:1.35; }
 .game-copy small { color:var(--subtle); }.game-copy small strong { color:var(--text); }
 .card-actions { align-self:stretch; display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:12px; text-align:center; }
 .practice-button { width:100%; height:38px; box-shadow:0 6px 18px var(--action-shadow); }
-.how-link { color:var(--blue); font-size:12px; }
 .hex-grid { display:grid; grid-template-columns:repeat(8,1fr); width:100%; height:100%; padding:6px; background:linear-gradient(rgba(0,255,45,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,45,.06) 1px,transparent 1px); background-size:25% 25%; color:#00e82f; font:12px/1 var(--font-geist-mono),monospace; }
 .hex-grid span { display:grid; place-items:center; text-shadow:0 0 7px rgba(0,255,45,.65); }
 .preview-drill { background:radial-gradient(circle at 55% 50%,#4a4c49 0 4%,#11171c 5% 18%,#333 19% 20%,#080d12 21% 29%,#242a2e 30% 31%,#070b0f 32% 100%); }
@@ -129,7 +130,7 @@ button,select { font:inherit; }
   .practice-card { grid-template-columns:118px 1fr; gap:13px; }
   .practice-card .preview { height:86px; }
   .card-actions { grid-column:1/-1; flex-direction:row; align-items:center; }
-  .card-actions .practice-button,.card-actions .how-link { flex:1; }
+  .card-actions .practice-button { flex:1; height:44px; }
   .video-grid { grid-template-columns:1fr; }
   .video-heading { align-items:flex-start; gap:12px; flex-wrap:wrap; }
   .gallery-content { width:min(100% - 24px,520px); padding-top:68px; }
